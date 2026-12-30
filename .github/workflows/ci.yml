@@ -1,0 +1,30 @@
+# Integração contínua: a cada push ou pull request na main, valida a qualidade do código e
+# roda os testes automatizados.
+name: CI
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+
+permissions:
+    contents: read
+
+jobs:
+    quality:
+        name: Qualidade e testes
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 24
+                  cache: npm
+            - name: Instalar dependências
+              run: npm ci
+            - name: Validar formatação e lint
+              run: npm run check
+            - name: Verificar tipos
+              run: npm run typecheck
+            - name: Rodar testes
+              run: npm test
