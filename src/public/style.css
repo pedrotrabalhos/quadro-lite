@@ -1,0 +1,157 @@
+/* Cores do tema do Quadro: índigo sobre cinzas neutros. */
+:root {
+    --background: #f3f4f6;
+    --foreground: #262730;
+    --card: #fcfdfd;
+    --primary: #4f46e5;
+    --muted: #6a6c76;
+    --border: #383b4d29;
+    --destructive: #a52f3c;
+    --radius: 10px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0 auto;
+    padding: 24px;
+    max-width: 1200px;
+    background: var(--background);
+    color: var(--foreground);
+    font:
+        15px / 1.5 system-ui,
+        sans-serif;
+}
+
+header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+h1 {
+    margin: 0 auto 0 0;
+    font-size: 24px;
+    letter-spacing: -0.025em;
+}
+
+h2 {
+    margin: 0;
+    font-size: 16px;
+}
+
+button,
+input,
+select,
+textarea {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    color: inherit;
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.primary {
+    border-color: transparent;
+    background: var(--primary);
+    color: #fff;
+}
+
+.danger,
+[role="alert"] {
+    color: var(--destructive);
+}
+
+:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+#board {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    align-items: start;
+    gap: 16px;
+}
+
+.column {
+    min-height: 240px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.column.over {
+    border-color: var(--primary);
+}
+
+.column h2 span {
+    color: var(--muted);
+    font-weight: 400;
+}
+
+.card {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.card:hover {
+    border-color: var(--primary);
+}
+
+.card strong,
+.card small {
+    display: block;
+}
+
+.card small {
+    color: var(--muted);
+}
+
+dialog {
+    width: min(480px, calc(100vw - 32px));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    color: inherit;
+}
+
+dialog::backdrop {
+    background: #14151a80;
+}
+
+form,
+label {
+    display: grid;
+    gap: 6px;
+}
+
+form {
+    gap: 14px;
+}
+
+form footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+form p {
+    margin: 0;
+}
+
+#delete {
+    margin-right: auto;
+}
