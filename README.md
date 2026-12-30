@@ -41,7 +41,8 @@ próprio com seus testes.
 
 ## Metodologia
 
-O projeto usa **Kanban**, com o quadro no GitHub Projects. Cada card é uma issue, e o commit que
+O projeto usa **Kanban**, com o
+[quadro no GitHub Projects](https://github.com/users/pedrotrabalhos/projects/1). Cada card é uma issue, e o commit que
 a conclui a referencia (`Closes #n`). As colunas A Fazer, Em Progresso e Concluído equivalem a
 To Do, In Progress e Done. Os commits seguem o padrão
 [Conventional Commits](https://www.conventionalcommits.org/pt-br/).

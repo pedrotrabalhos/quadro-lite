@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Quadro Lite: relatório</title>
+<style>
+@page { size: A4; margin: 22mm 20mm; }
+body { font: 11pt/1.55 "Liberation Sans", Arial, sans-serif; color: #222; }
+h1 { font-size: 22pt; margin: 0 0 4pt; }
+h2 { font-size: 14pt; margin: 20pt 0 6pt; break-after: avoid; }
+h3 { font-size: 11.5pt; margin: 12pt 0 4pt; break-after: avoid; }
+p, ul { margin: 0 0 8pt; }
+figure { margin: 10pt 0; break-inside: avoid; }
+figure img { display: block; width: 100%; max-height: 185mm; object-fit: contain; border: 1px solid #ddd; }
+figcaption { margin-top: 4pt; font-size: 9.5pt; color: #555; }
+table { width: 100%; border-collapse: collapse; margin-bottom: 8pt; break-inside: avoid; }
+th, td { padding: 4pt 6pt; border: 1px solid #ccc; text-align: left; vertical-align: top; }
+</style>
+</head>
+<body>
+<h1>Quadro Lite</h1>
+<p>Construindo um projeto ágil no GitHub: da gestão ao controle de qualidade<br>
+UniFECAF, Engenharia de Software<br>
+Autor: Pedro (github.com/pedrotrabalhos)<br>
+Repositório: <a href="https://github.com/pedrotrabalhos/quadro-lite">github.com/pedrotrabalhos/quadro-lite</a></p>
+
+<h2>1. Projeto e escopo inicial</h2>
+<p>O Quadro Lite é um sistema web de gerenciamento de tarefas. No cenário do trabalho, a TechFlow Solutions o desenvolve para uma startup de logística que precisa acompanhar o fluxo de trabalho, priorizar o que é crítico e monitorar o desempenho da equipe.</p>
+<p>O escopo inicial tinha quatro itens:</p>
+<ul>
+<li>criar, consultar, editar e excluir tarefas (CRUD);</li>
+<li>exibir as tarefas nas colunas A Fazer, Em Progresso e Concluído;</li>
+<li>mover tarefas entre as colunas;</li>
+<li>atualizar o quadro automaticamente a cada 5 segundos.</li>
+</ul>
+<p>O sistema não tem login, porque o trabalho pede login ou CRUD e o CRUD atende melhor ao cliente. Ele usa TypeScript, o framework Hono e o banco SQLite. O código é uma versão reduzida do Quadro, um sistema do mesmo autor: validações, formato de erros, prioridades, cores e configuração de lint foram adaptados dele. O desenvolvimento e a redação tiveram apoio de IA (Claude Code).</p>
+<figure><img src="prints/sistema.png" alt="Tela do Quadro Lite"><figcaption>Figura 1. O sistema com dados de exemplo, já com a prioridade e o painel de desempenho.</figcaption></figure>
+
+<h2>2. Metodologia ágil</h2>
+<p>O projeto usa Kanban. Com uma pessoa no desenvolvimento, as cerimônias e os papéis do Scrum trariam custo sem benefício. O Kanban mantém o essencial: trabalho visível, tarefas pequenas e prioridades que podem mudar a qualquer momento.</p>
+<p>O quadro fica no GitHub Projects. Cada card é uma issue, e o commit que a conclui traz <code>Closes #n</code> na mensagem. Assim, é possível ir da tarefa ao código que a resolveu.</p>
+
+<h2>3. Modelagem</h2>
+<p>Modelar é representar o sistema antes ou durante a construção, para discutir o que ele faz e como se organiza sem depender da leitura do código. Isso expõe dúvidas de requisito cedo, quando corrigir é barato, e dá à equipe e ao cliente um vocabulário comum.</p>
+<h3>Diagrama de casos de uso</h3>
+<p>Mostra quem usa o sistema e para quê. Os atores são papéis, não permissões: sem login, qualquer pessoa pode executar todas as ações.</p>
+<figure><img src="casos-de-uso.svg" alt="Diagrama de casos de uso"><figcaption>Figura 2. Casos de uso do membro da equipe e do gestor.</figcaption></figure>
+<h3>Diagrama de classes</h3>
+<p><code>TaskRepository</code> concentra o acesso ao banco e devolve objetos <code>Task</code>. Os erros da API herdam de <code>HttpError</code>, que define o código e o status de cada resposta.</p>
+<figure><img src="classes.svg" alt="Diagrama de classes"><figcaption>Figura 3. Classes, tipos e enumerações principais.</figcaption></figure>
+
+<h2>4. Mudança de escopo</h2>
+<p>Depois da primeira versão, o escopo recebeu a <strong>prioridade das tarefas</strong>, com destaque e filtro para as críticas, e o <strong>painel de desempenho</strong>. O primeiro escopo mostrava em que etapa cada tarefa estava, mas não o que era urgente nem como a equipe estava se saindo. Em logística, uma entrega crítica perdida entre tarefas comuns vira atraso para o cliente.</p>
+<p>A mudança entrou no Kanban como dois cards novos (#10 e #11). Cada um foi concluído por um commit próprio, com testes, e o README registra a justificativa.</p>
+
+<h2 style="break-before: page">5. Testes automatizados</h2>
+<p>São 24 testes, escritos com Vitest. O banco dos testes fica em memória, então cada um começa do zero e não depende dos outros.</p>
+<table>
+<tr><th>Arquivo</th><th>O que verifica</th></tr>
+<tr><td><code>validator.test.ts</code></td><td>Título vazio, longo ou com caracteres invisíveis; status e prioridade desconhecidos</td></tr>
+<tr><td><code>task.test.ts</code></td><td>CRUD no banco, ordem por prioridade e proteção contra injeção de SQL</td></tr>
+<tr><td><code>summary.test.ts</code></td><td>Cálculo dos indicadores, inclusive com o quadro vazio</td></tr>
+<tr><td><code>api.test.ts</code></td><td>Rotas HTTP do início ao fim e respostas de erro</td></tr>
+</table>
+<p>A cada push na <code>main</code>, o GitHub Actions instala as dependências, valida formatação e lint com Biome, verifica os tipos e roda os testes. Se uma etapa falha, o commit fica marcado com erro.</p>
+
+<h2>6. Prints do GitHub</h2>
+<figure><img src="prints/kanban.png" alt="Quadro Kanban no GitHub Projects"><figcaption>Figura 4. Kanban do projeto. Em Concluído estão as entregas, inclusive os dois cards da mudança de escopo. Em A Fazer ficam as melhorias futuras.</figcaption></figure>
+<figure><img src="prints/commits.png" alt="Histórico de commits"><figcaption>Figura 5. Commits semânticos. O tipo (<code>feat</code>, <code>docs</code>, <code>ci</code>) e a área indicam o que cada um altera.</figcaption></figure>
+<figure><img src="prints/ci.png" alt="Execução do GitHub Actions"><figcaption>Figura 6. Execução do workflow de integração contínua, com todas as etapas aprovadas. As verificações levaram 14 segundos; o restante da duração total foi espera na fila, durante uma instabilidade do GitHub Actions.</figcaption></figure>
+
+<h2>7. Questões norteadoras</h2>
+<h3>Quais são as principais causas de falhas em projetos ágeis e como o GitHub ajuda?</h3>
+<p>Tarefas mal definidas, falta de comunicação e mudanças sem registro. As issues descrevem o que fazer, o Kanban mostra a situação de cada item e o histórico de commits registra o que mudou e por quê.</p>
+<h3>Quem se beneficia do sistema?</h3>
+<p>A equipe operacional, que vê o que fazer e atualiza o andamento, e o gestor, que filtra as tarefas críticas e acompanha as conclusões. O cliente final ganha com menos atrasos.</p>
+<h3>Como o GitHub Actions contribui para um software confiável?</h3>
+<p>Ele repete as mesmas verificações a cada push, sem depender de alguém lembrar de rodá-las. Isso não garante a ausência de defeitos, porque só detecta o que os testes cobrem, mas revela cedo o que deixou de funcionar.</p>
+<h3>Quais são os desafios de mudar um projeto ágil em andamento?</h3>
+<p>Controlar o crescimento do escopo e não quebrar o que já funciona. Aqui, a mudança foi justificada, dividida em cards pequenos e protegida pelos testes que já existiam.</p>
+<h3>Como as metodologias ágeis foram aplicadas?</h3>
+<p>Com entregas pequenas: primeiro uma versão funcional do CRUD, depois as prioridades e o painel. O Kanban organizou o trabalho e a integração contínua verificou o resultado.</p>
+
+<h2>Referências</h2>
+<ul>
+<li>GITHUB. <em>GitHub Actions documentation</em>. Disponível em: https://docs.github.com/actions.</li>
+<li>PRESSMAN, Roger S. <em>Engenharia de Software: uma abordagem profissional</em>.</li>
+</ul>
+</body>
+</html>
