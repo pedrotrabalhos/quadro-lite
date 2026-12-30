@@ -2,6 +2,7 @@ import type { DatabaseSync } from "node:sqlite";
 import { serveStatic } from "@hono/node-server/serve-static";
 import { type Context, Hono } from "hono";
 import { HttpError, NotFoundError, ValidationError } from "./errors.ts";
+import { summarize } from "./summary.ts";
 import { TaskRepository } from "./task.ts";
 import { newTask, parse, taskChanges } from "./validator.ts";
 
@@ -40,6 +41,8 @@ export function createApp(db: DatabaseSync): Hono {
         tasks.delete(taskId(c));
         return c.body(null, 204);
     });
+
+    app.get("/api/summary", (c) => c.json(summarize(tasks.list())));
 
     app.use("*", serveStatic({ root: "./src/public" }));
 

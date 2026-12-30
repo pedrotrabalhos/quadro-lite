@@ -18,12 +18,13 @@ const dialog = $("dialog");
 const form = $("form");
 
 let tasks = [];
+let summary = null;
 /** Id da tarefa aberta no formulário, ou `null` ao criar uma nova. */
 let editingId = null;
 
 /** Chama a API e lança um erro com a mensagem dela quando algo é recusado. */
-async function api(method, path = "", body = undefined) {
-    const response = await fetch(`/api/tasks${path}`, {
+async function api(method, path, body = undefined) {
+    const response = await fetch(`/api${path}`, {
         method,
         headers: { "Content-Type": "application/json" },
         body: body && JSON.stringify(body),
@@ -85,7 +86,7 @@ function renderColumn({ status, title }) {
         event.preventDefault();
         const id = event.dataTransfer.getData("text/plain");
         try {
-            await api("PATCH", `/${id}`, { status });
+            await api("PATCH", `/tasks/${id}`, { status });
             await refresh();
         } catch (error) {
             showError($("error"), error);
@@ -94,14 +95,36 @@ function renderColumn({ status, title }) {
     return column;
 }
 
+/** Mostra os indicadores de desempenho da equipe. */
+function renderSummary() {
+    const items = [
+        ["Abertas", summary.open],
+        ["Críticas abertas", summary.critical_open],
+        ["Concluídas", `${summary.done_percent}%`],
+        ...summary.assignees.map((a) => [a.name, `${a.done} de ${a.total}`]),
+    ];
+    $("summary").replaceChildren(
+        ...items.map(([label, value]) => {
+            const item = element("div", "stat");
+            item.append(element("small", "", label));
+            item.append(element("strong", "", String(value)));
+            return item;
+        }),
+    );
+}
+
 function render() {
+    renderSummary();
     board.replaceChildren(...COLUMNS.map(renderColumn));
 }
 
 /** Recarrega as tarefas e redesenha o quadro. */
 async function refresh() {
     try {
-        tasks = await api("GET");
+        [tasks, summary] = await Promise.all([
+            api("GET", "/tasks"),
+            api("GET", "/summary"),
+        ]);
         showError($("error"), null);
         render();
     } catch (error) {
@@ -139,13 +162,13 @@ form.addEventListener("submit", (event) => {
     const data = Object.fromEntries(new FormData(form));
     submit(() =>
         editingId === null
-            ? api("POST", "", data)
-            : api("PATCH", `/${editingId}`, data),
+            ? api("POST", "/tasks", data)
+            : api("PATCH", `/tasks/${editingId}`, data),
     );
 });
 $("delete").addEventListener("click", () => {
     if (confirm("Excluir esta tarefa?")) {
-        submit(() => api("DELETE", `/${editingId}`));
+        submit(() => api("DELETE", `/tasks/${editingId}`));
     }
 });
 $("cancel").addEventListener("click", () => dialog.close());

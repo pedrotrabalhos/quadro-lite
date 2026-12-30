@@ -58,6 +58,15 @@ describe("API de tarefas", () => {
         expect((await send("GET", "/api/tasks/abc")).status).toBe(404);
     });
 
+    it("resume o desempenho da equipe", async () => {
+        await send("POST", "/api/tasks", { title: "Rota 7", status: "done" });
+        const response = await send("GET", "/api/summary");
+        expect(await response.json()).toMatchObject({
+            open: 0,
+            done_percent: 100,
+        });
+    });
+
     it("entrega a página do quadro", async () => {
         const response = await send("GET", "/");
         expect(response.status).toBe(200);

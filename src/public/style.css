@@ -120,6 +120,22 @@ button {
     color: var(--muted);
 }
 
+#summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 32px;
+    margin-bottom: 20px;
+}
+
+.stat small,
+.stat strong {
+    display: block;
+}
+
+.stat small {
+    color: var(--muted);
+}
+
 .filter {
     display: flex;
     align-items: center;
