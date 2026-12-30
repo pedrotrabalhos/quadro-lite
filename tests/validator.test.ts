@@ -9,6 +9,7 @@ describe("newTask", () => {
             description: null,
             assignee: null,
             status: "todo",
+            priority: "medium",
         });
     });
 
@@ -20,6 +21,12 @@ describe("newTask", () => {
         ["com caractere invisível", { title: "Rota\u202E 7" }],
     ])("recusa título %s", (_caso, input) => {
         expect(() => parse(newTask, input)).toThrow(ValidationError);
+    });
+
+    it("recusa prioridade desconhecida", () => {
+        expect(() =>
+            parse(newTask, { title: "Rota 7", priority: "urgente" }),
+        ).toThrow(ValidationError);
     });
 
     it("aponta o campo inválido", () => {

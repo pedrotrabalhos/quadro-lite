@@ -13,6 +13,8 @@ export function openDatabase(path: string): DatabaseSync {
         assignee TEXT,
         status TEXT NOT NULL DEFAULT 'todo'
             CHECK (status IN ('todo', 'in_progress', 'done')),
+        priority TEXT NOT NULL DEFAULT 'medium'
+            CHECK (priority IN ('low', 'medium', 'high', 'critical')),
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL
     )`);

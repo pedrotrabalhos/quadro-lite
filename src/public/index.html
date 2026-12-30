@@ -11,6 +11,7 @@
     <body>
         <header>
             <h1>Quadro Lite</h1>
+            <label class="filter"><input type="checkbox" id="only-critical" /> Só críticas</label>
             <button type="button" class="primary" id="new-task">Nova tarefa</button>
         </header>
 
@@ -29,6 +30,15 @@
                         <option value="todo">A Fazer</option>
                         <option value="in_progress">Em Progresso</option>
                         <option value="done">Concluído</option>
+                    </select>
+                </label>
+                <label>
+                    Prioridade
+                    <select name="priority">
+                        <option value="low">Baixa</option>
+                        <option value="medium" selected>Média</option>
+                        <option value="high">Alta</option>
+                        <option value="critical">Crítica</option>
                     </select>
                 </label>
                 <p id="form-error" role="alert" hidden></p>

@@ -30,6 +30,19 @@ describe("TaskRepository", () => {
         });
     });
 
+    it("lista as críticas primeiro e, no empate, a mais antiga", () => {
+        create({ title: "Baixa", priority: "low" });
+        create({ title: "Crítica 1", priority: "critical" });
+        create({ title: "Média" });
+        create({ title: "Crítica 2", priority: "critical" });
+        expect(tasks.list().map((task) => task.title)).toEqual([
+            "Crítica 1",
+            "Crítica 2",
+            "Média",
+            "Baixa",
+        ]);
+    });
+
     it("exclui só a tarefa pedida", () => {
         const first = create({ title: "Primeira" });
         const second = create({ title: "Segunda" });

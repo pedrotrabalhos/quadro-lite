@@ -20,10 +20,14 @@ export class TaskRepository {
         this.#db = db;
     }
 
-    /** Lista todas as tarefas, das mais antigas para as mais novas. */
+    /** Lista as tarefas, das mais críticas para as menos; no empate, a mais antiga primeiro. */
     list(): Task[] {
         return this.#db
-            .prepare("SELECT * FROM tasks ORDER BY id")
+            .prepare(
+                `SELECT * FROM tasks ORDER BY CASE priority
+                    WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3
+                 END, id`,
+            )
             .all() as unknown as Task[];
     }
 
@@ -40,14 +44,15 @@ export class TaskRepository {
         const now = new Date().toISOString();
         const { lastInsertRowid } = this.#db
             .prepare(
-                `INSERT INTO tasks (title, description, assignee, status, created_at, updated_at)
-                 VALUES (?, ?, ?, ?, ?, ?)`,
+                `INSERT INTO tasks (title, description, assignee, status, priority, created_at, updated_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?)`,
             )
             .run(
                 input.title,
                 input.description,
                 input.assignee,
                 input.status,
+                input.priority,
                 now,
                 now,
             );
@@ -59,7 +64,7 @@ export class TaskRepository {
         const task = { ...this.get(id), ...changes };
         this.#db
             .prepare(
-                `UPDATE tasks SET title = ?, description = ?, assignee = ?, status = ?, updated_at = ?
+                `UPDATE tasks SET title = ?, description = ?, assignee = ?, status = ?, priority = ?, updated_at = ?
                  WHERE id = ?`,
             )
             .run(
@@ -67,6 +72,7 @@ export class TaskRepository {
                 task.description,
                 task.assignee,
                 task.status,
+                task.priority,
                 new Date().toISOString(),
                 id,
             );

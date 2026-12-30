@@ -2,6 +2,7 @@ import { z } from "zod";
 import { type ErrorDetail, ValidationError } from "./errors.ts";
 
 export const TASK_STATUSES = ["todo", "in_progress", "done"] as const;
+export const TASK_PRIORITIES = ["low", "medium", "high", "critical"] as const;
 
 /**
  * Caracteres de controle, de formatação e que aparecem em branco. Sem esta regra, um
@@ -26,6 +27,7 @@ const optionalText = (max: number) =>
         .nullable();
 
 const status = z.enum(TASK_STATUSES, "status inválido");
+const priority = z.enum(TASK_PRIORITIES, "prioridade inválida");
 
 /** Corpo aceito ao criar uma tarefa: só o título é obrigatório. */
 export const newTask = z.object({
@@ -33,6 +35,7 @@ export const newTask = z.object({
     description: optionalText(2000).default(null),
     assignee: optionalText(80).default(null),
     status: status.default("todo"),
+    priority: priority.default("medium"),
 });
 
 /** Corpo aceito ao editar: só os campos enviados mudam. */
@@ -42,6 +45,7 @@ export const taskChanges = z
         description: optionalText(2000),
         assignee: optionalText(80),
         status,
+        priority,
     })
     .partial();
 

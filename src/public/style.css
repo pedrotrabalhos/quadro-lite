@@ -120,6 +120,31 @@ button {
     color: var(--muted);
 }
 
+.filter {
+    display: flex;
+    align-items: center;
+}
+
+.badge {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 0 8px;
+    border-radius: 99px;
+    background: #383b4d14;
+    font-size: 12px;
+}
+
+.badge.high {
+    background: #9f650f1a;
+    color: #7a4c08;
+}
+
+.badge.critical {
+    background: #c63f4d1a;
+    color: var(--destructive);
+    font-weight: 600;
+}
+
 dialog {
     width: min(480px, calc(100vw - 32px));
     border: 1px solid var(--border);

@@ -5,6 +5,13 @@ const COLUMNS = [
     { status: "done", title: "Concluído" },
 ];
 
+const PRIORITIES = {
+    low: "Baixa",
+    medium: "Média",
+    high: "Alta",
+    critical: "Crítica",
+};
+
 const $ = (id) => document.getElementById(id);
 const board = $("board");
 const dialog = $("dialog");
@@ -47,6 +54,9 @@ function renderCard(task) {
     card.draggable = true;
     card.append(element("strong", "", task.title));
     card.append(element("small", "", task.assignee ?? "Sem responsável"));
+    card.append(
+        element("span", `badge ${task.priority}`, PRIORITIES[task.priority]),
+    );
     card.addEventListener("click", () => openForm(task));
     card.addEventListener("dragstart", (event) =>
         event.dataTransfer.setData("text/plain", String(task.id)),
@@ -55,7 +65,12 @@ function renderCard(task) {
 }
 
 function renderColumn({ status, title }) {
-    const cards = tasks.filter((task) => task.status === status);
+    const onlyCritical = $("only-critical").checked;
+    const cards = tasks.filter(
+        (task) =>
+            task.status === status &&
+            (!onlyCritical || task.priority === "critical"),
+    );
     const column = element("section", "column");
     const heading = element("h2", "", `${title} `);
     heading.append(element("span", "", String(cards.length)));
@@ -134,6 +149,7 @@ $("delete").addEventListener("click", () => {
     }
 });
 $("cancel").addEventListener("click", () => dialog.close());
+$("only-critical").addEventListener("change", render);
 $("new-task").addEventListener("click", () => openForm());
 
 await refresh();
